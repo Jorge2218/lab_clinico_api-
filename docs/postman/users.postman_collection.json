@@ -1,0 +1,133 @@
+{
+  "info": {
+    "_postman_id": "58b13607-00b0-4bbd-9be5-fa132e80ff2c",
+    "name": "users",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "59117596",
+    "_collection_link": "https://go.postman.co/collection/59117596-58b13607-00b0-4bbd-9be5-fa132e80ff2c?source=collection_link"
+  },
+  "item": [
+    {
+      "name": "Crear usuario",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"username\": \"recepcion1\",\r\n  \"email\": \"recepcion1@example.com\",\r\n  \"password\": \"Prueba1234\",\r\n  \"fullName\": \"Usuario Ficticio\",\r\n  \"role\": \"recepcion\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/users",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Listar usuarios",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/users",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Ver por ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/users/5b56ad26-40af-45d6-9a5e-1ede94e05996",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "users",
+            "5b56ad26-40af-45d6-9a5e-1ede94e05996"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Editar usuario",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"fullName\": \"Usuario Ficticio Editado\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/users/ID",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "users",
+            "ID"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Desactivar",
+      "request": {
+        "method": "PATCH",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/users/ID/desactivar",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "3000",
+          "path": [
+            "api",
+            "users",
+            "ID",
+            "desactivar"
+          ]
+        }
+      },
+      "response": []
+    }
+  ]
+}
