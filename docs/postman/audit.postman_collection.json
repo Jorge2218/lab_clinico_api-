@@ -1,0 +1,121 @@
+﻿{
+  "info": {
+    "_postman_id": "a96b9849-c796-4f15-9e27-2220df32b451",
+    "name": "Lab ClÃ­nico API - AuditorÃ­a (localhost)",
+    "description": "Consultas locales para revisar audit_logs, auth_access_events y sample_tracking_events. La API usa el prefijo /api.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "url-clinica-test",
+      "value": "http://localhost:3001",
+      "type": "string"
+    },
+    {
+      "key": "userId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "sampleId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Consultar logs de auditorÃ­a (todos)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url-clinica-test}}/api/audit/logs?limit=50&skip=0",
+          "host": ["{{url-clinica-test}}"],
+          "path": ["api", "audit", "logs"],
+          "query": [
+            { "key": "limit", "value": "50" },
+            { "key": "skip", "value": "0" }
+          ]
+        },
+        "description": "Lee la colecciÃ³n audit_logs, ordenada desde el evento mÃ¡s reciente."
+      },
+      "response": []
+    },
+    {
+      "name": "Filtrar logs por entidad (CP-03 paciente)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url-clinica-test}}/api/audit/logs?entity=patient&limit=50&skip=0",
+          "host": ["{{url-clinica-test}}"],
+          "path": ["api", "audit", "logs"],
+          "query": [
+            { "key": "entity", "value": "patient" },
+            { "key": "limit", "value": "50" },
+            { "key": "skip", "value": "0" }
+          ]
+        },
+        "description": "Consulta eventos relacionados con pacientes; CP-03 espera un registro con userId, role, action, entity, entityId y timestamp."
+      },
+      "response": []
+    },
+    {
+      "name": "Filtrar logs por usuario",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url-clinica-test}}/api/audit/logs?userId={{userId}}&limit=50&skip=0",
+          "host": ["{{url-clinica-test}}"],
+          "path": ["api", "audit", "logs"],
+          "query": [
+            { "key": "userId", "value": "{{userId}}" },
+            { "key": "limit", "value": "50" },
+            { "key": "skip", "value": "0" }
+          ]
+        },
+        "description": "Cambia la variable userId por un UUID de usuario existente."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar eventos de autenticaciÃ³n",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url-clinica-test}}/api/audit/auth?limit=50&skip=0",
+          "host": ["{{url-clinica-test}}"],
+          "path": ["api", "audit", "auth"],
+          "query": [
+            { "key": "limit", "value": "50" },
+            { "key": "skip", "value": "0" }
+          ]
+        },
+        "description": "Lee la colecciÃ³n auth_access_events."
+      },
+      "response": []
+    },
+    {
+      "name": "Consultar eventos de muestra",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{url-clinica-test}}/api/audit/samples?sampleId={{sampleId}}&limit=50&skip=0",
+          "host": ["{{url-clinica-test}}"],
+          "path": ["api", "audit", "samples"],
+          "query": [
+            { "key": "sampleId", "value": "{{sampleId}}" },
+            { "key": "limit", "value": "50" },
+            { "key": "skip", "value": "0" }
+          ]
+        },
+        "description": "Cambia sampleId por el UUID de una muestra para filtrar sample_tracking_events."
+      },
+      "response": []
+    }
+  ]
+}
+
