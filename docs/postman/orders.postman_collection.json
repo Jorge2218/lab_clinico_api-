@@ -1,0 +1,116 @@
+{
+  "info": {
+    "name": "Lab Clínico API - Órdenes",
+    "description": "Flujo de paciente a orden y consultas de órdenes. Configura las credenciales ficticias de recepción y examId con un examen activo del catálogo antes de ejecutar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url-clinica", "value": "http://localhost:3000" },
+    { "key": "emailRecepcion", "value": "" },
+    { "key": "passwordRecepcion", "value": "" },
+    { "key": "tokenRecepcion", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "examId", "value": "" },
+    { "key": "orderNumber", "value": "" },
+    { "key": "cedulaPrueba", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login recepción",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{emailRecepcion}}\",\n  \"password\": \"{{passwordRecepcion}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{url-clinica}}/api/auth/login"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "if (pm.response.code === 200) pm.collectionVariables.set('tokenRecepcion', pm.response.json().accessToken);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "2. Crear paciente ficticio",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.collectionVariables.set('cedulaPrueba', '999999' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'));"]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) pm.collectionVariables.set('patientId', pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenRecepcion}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"cedula\": \"{{cedulaPrueba}}\",\n  \"firstName\": \"Paciente\",\n  \"lastName\": \"Ficticio\",\n  \"birthDate\": \"2000-01-01\",\n  \"sex\": \"F\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{url-clinica}}/api/patients"
+      }
+    },
+    {
+      "name": "3. Crear orden",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{tokenRecepcion}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": \"{{patientId}}\",\n  \"examIds\": [\"{{examId}}\"],\n  \"priority\": \"normal\",\n  \"clinicalNotes\": \"Orden ficticia de prueba\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{url-clinica}}/api/orders"
+      },
+      "event": [{
+        "listen": "test",
+        "script": {
+          "type": "text/javascript",
+          "exec": [
+            "if (pm.response.code === 201) pm.collectionVariables.set('orderNumber', pm.response.json().orderNumber);"
+          ]
+        }
+      }]
+    },
+    {
+      "name": "4. Consultar órdenes por paciente",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenRecepcion}}" }],
+        "url": "{{url-clinica}}/api/orders/patient/{{patientId}}"
+      }
+    },
+    {
+      "name": "5. Consultar orden por número",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenRecepcion}}" }],
+        "url": "{{url-clinica}}/api/orders/number/{{orderNumber}}"
+      }
+    }
+  ]
+}
