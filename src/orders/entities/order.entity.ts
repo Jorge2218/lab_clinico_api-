@@ -11,6 +11,7 @@ import {
 } from 'typeorm';
 import { Patient } from '../../patients/patient.entity';
 import { User } from '../../users/user.entity';
+import { LabSample } from '../../samples/sample.entity';
 import { OrderItem } from './order-item.entity';
 
 export enum OrderPriority {
@@ -59,6 +60,9 @@ export class LabOrder {
 
   @OneToMany(() => OrderItem, (item) => item.order)
   items!: OrderItem[];
+
+  @OneToMany(() => LabSample, (sample) => sample.order)
+  samples!: LabSample[];
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

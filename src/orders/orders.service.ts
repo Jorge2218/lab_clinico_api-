@@ -72,7 +72,7 @@ export class OrdersService {
   findByPatient(patientId: string) {
     return this.orders.find({
       where: { patientId },
-      relations: { items: true },
+      relations: { items: true, samples: { status: true, sampleType: true } },
       order: { createdAt: 'DESC' },
     });
   }
@@ -80,7 +80,7 @@ export class OrdersService {
   async findByNumber(orderNumber: string) {
     const order = await this.orders.findOne({
       where: { orderNumber },
-      relations: { items: true },
+      relations: { items: true, samples: { status: true, sampleType: true } },
     });
     if (!order) throw new NotFoundException('Orden no encontrada');
     return order;

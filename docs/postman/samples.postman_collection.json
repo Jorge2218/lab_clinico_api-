@@ -1,0 +1,124 @@
+{
+  "info": {
+    "name": "Lab Clínico API - Muestras (CP-02 y CP-04)",
+    "description": "Flujo de muestras. Configura usuarios ficticios de laboratorio y revisión, una orden existente y un tipo de muestra activo. El salto inválido debe responder 409.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "url-clinica", "value": "http://localhost:3000" },
+    { "key": "emailLaboratorio", "value": "" },
+    { "key": "passwordLaboratorio", "value": "" },
+    { "key": "emailRevision", "value": "" },
+    { "key": "passwordRevision", "value": "" },
+    { "key": "tokenLaboratorio", "value": "" },
+    { "key": "tokenRevision", "value": "" },
+    { "key": "orderId", "value": "" },
+    { "key": "sampleTypeId", "value": "" },
+    { "key": "sampleId", "value": "" },
+    { "key": "patientId", "value": "" },
+    { "key": "orderNumber", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login laboratorio",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{emailLaboratorio}}\",\n  \"password\": \"{{passwordLaboratorio}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/auth/login"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('tokenLaboratorio', pm.response.json().accessToken);"] } }]
+    },
+    {
+      "name": "2. Registrar muestra",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "body": { "mode": "raw", "raw": "{\n  \"orderId\": \"{{orderId}}\",\n  \"sampleTypeId\": \"{{sampleTypeId}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 201) pm.collectionVariables.set('sampleId', pm.response.json().id);"] } }]
+    },
+    {
+      "name": "3. Recibir muestra",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"recibida\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status"
+      }
+    },
+    {
+      "name": "4. En análisis",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"en_analisis\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status"
+      }
+    },
+    {
+      "name": "5. Resultado cargado",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"resultado_cargado\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status"
+      }
+    },
+    {
+      "name": "6. Salto inválido a entregada (esperado 409)",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"entregada\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status",
+        "description": "CP-02. Debe rechazarse porque la muestra todavía no está validada."
+      }
+    },
+    {
+      "name": "7. Login revisión",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{emailRevision}}\",\n  \"password\": \"{{passwordRevision}}\"\n}", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/auth/login"
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["if (pm.response.code === 200) pm.collectionVariables.set('tokenRevision', pm.response.json().accessToken);"] } }]
+    },
+    {
+      "name": "8. Validar muestra",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenRevision}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"validada\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status"
+      }
+    },
+    {
+      "name": "9. Entregar muestra",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }, { "key": "Authorization", "value": "Bearer {{tokenRevision}}" }],
+        "body": { "mode": "raw", "raw": "{ \"toStatus\": \"entregada\" }", "options": { "raw": { "language": "json" } } },
+        "url": "{{url-clinica}}/api/samples/{{sampleId}}/status"
+      }
+    },
+    {
+      "name": "10. Órdenes por paciente (CP-04)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "url": "{{url-clinica}}/api/orders/patient/{{patientId}}"
+      }
+    },
+    {
+      "name": "11. Orden por número (CP-04)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{tokenLaboratorio}}" }],
+        "url": "{{url-clinica}}/api/orders/number/{{orderNumber}}"
+      }
+    }
+  ]
+}
